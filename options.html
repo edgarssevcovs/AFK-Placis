@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Perekupi Watcher Options</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 640px;
+            margin: 32px auto;
+            padding: 0 16px;
+        }
+        textarea {
+            width: 100%;
+            height: 240px;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        button {
+            margin-top: 12px;
+            padding: 8px 20px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        #status {
+            margin-left: 12px;
+        }
+        .ok {
+            color: #1a7f37;
+        }
+        .error {
+            color: #cf222e;
+        }
+        code {
+            background: #eee;
+            padding: 1px 4px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Car name filters</h2>
+    <p>
+        One regular expression per line. A notification is shown when a
+        <code>car.name</code> matches <b>any</b> of them. Matching is
+        case-insensitive. If the list is empty, nothing is notified.
+    </p>
+    <p>Examples: <code>^BMW</code>, <code>Golf\s*(GTI|R)</code>, <code>Audi.*(A4|A6)</code></p>
+
+    <textarea id="patterns" spellcheck="false"></textarea>
+    <br>
+    <button id="save">Save</button>
+    <span id="status"></span>
+
+    <script src="options.js"></script>
+</body>
+</html>
