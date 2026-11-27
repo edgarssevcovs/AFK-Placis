@@ -1,4 +1,5 @@
-const VIEWER_URL = chrome.runtime.getURL('viewer.html');
+const VIEWER_URL = chrome.runtime.getURL('viewer/viewer.html');
+const NOTIFICATION_ID = 'perekupi-cars';
 let viewerWindowId = null;
 
 async function openViewer() {
@@ -25,17 +26,17 @@ chrome.windows.onRemoved.addListener((id) => {
 });
 
 chrome.notifications.onClicked.addListener((id) => {
-    if (id === 'perekupi-cars') {
+    if (id === NOTIFICATION_ID) {
         openViewer();
         chrome.notifications.clear(id);
     }
 });
 
-chrome.runtime.onMessage.addListener((msg) => {
+chrome.runtime.onMessage.addListener(async (msg) => {
     if (msg.type !== 'cars') return;
 
     // Full list goes to the viewer window
-    chrome.storage.session.set({
+    await chrome.storage.session.set({
         cars: { names: msg.names, time: Date.now() },
     });
 
@@ -43,9 +44,13 @@ chrome.runtime.onMessage.addListener((msg) => {
     const PREVIEW = 3;
     const preview = msg.names.slice(0, PREVIEW).join('\n');
     const extra = msg.names.length - PREVIEW;
-    const more = extra > 0 ? `\n...and ${extra} more (click to see all)` : '\n(click to open list)';
+    const more = extra > 0
+        ? `\n...and ${extra} more (click to see all)`
+        : '\n(click to open list)';
 
-    chrome.notifications.create('perekupi-cars', {
+    // Clear first, otherwise the OS just updates the old toast silently
+    await chrome.notifications.clear(NOTIFICATION_ID);
+    await chrome.notifications.create(NOTIFICATION_ID, {
         type: 'basic',
         iconUrl: 'icon.png',
         title: `Cars (${msg.names.length})`,
