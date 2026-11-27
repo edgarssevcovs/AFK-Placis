@@ -1,4 +1,4 @@
-const VIEWER_URL = chrome.runtime.getURL('viewer/viewer.html');
+const VIEWER_URL = chrome.runtime.getURL('/viewer.html');
 const NOTIFICATION_ID = 'perekupi-cars';
 let viewerWindowId = null;
 

@@ -45,19 +45,3 @@ window.addEventListener('message', async (e) => {
         chrome.runtime.sendMessage({ type: 'cars', names });
     }
 });
-
-// Alternate between the two tabs every 10 seconds
-const TABS = ['Tirgus'];
-const INTERVAL_MS = 10_000;
-let i = 0;
-
-setInterval(() => {
-    const title = TABS[i % TABS.length];
-    const el = document.querySelector(`[title="${title}"]`);
-    if (el) {
-        el.click();
-    } else {
-        console.log(`[Perekupi Watcher] button "${title}" not found`);
-    }
-    i++;
-}, INTERVAL_MS);
