@@ -11,7 +11,6 @@ function compile(patterns) {
     }
 }
 
-// Load patterns once, then keep them in sync when changed in the options page
 const ready = new Promise((resolve) => {
     chrome.storage.sync.get({ patterns: [] }, (data) => {
         compile(data.patterns);
@@ -25,23 +24,29 @@ chrome.storage.onChanged.addListener((changes, area) => {
     }
 });
 
-// Receive cars from the page and notify every matching car, seen or not
 window.addEventListener('message', async (e) => {
     if (e.source !== window || e.data?.source !== 'perekupi-ext') return;
 
     await ready;
 
-    const names = [];
-    for (const car of e.data.cars) {
-        // No patterns set: accept every car. Otherwise require a match.
-        const matches = matchers.length === 0
+    const cars = e.data.cars.filter((car) => {
+        return matchers.length === 0
             || matchers.some((re) => re.test(car.name));
-        if (!matches) continue;
+    });
 
-        names.push(car.name);
+    if (cars.length) {
+        chrome.runtime.sendMessage({ type: 'cars', cars });
     }
+});
 
-    if (names.length) {
-        chrome.runtime.sendMessage({ type: 'cars', names });
+// Clicks are triggered by the background script (see offscreen.js)
+chrome.runtime.onMessage.addListener((msg) => {
+    if (msg.type !== 'click') return;
+
+    const el = document.querySelector(`[title="${msg.title}"]`);
+    if (el) {
+        el.click();
+    } else {
+        console.log(`[Perekupi Watcher] button "${msg.title}" not found`);
     }
 });
